@@ -1,8 +1,10 @@
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {Slider} from 'resource:///org/gnome/shell/ui/slider.js';
 
 const ICON_PREV = 'media-skip-backward-symbolic';
 const ICON_NEXT = 'media-skip-forward-symbolic';
@@ -26,6 +28,15 @@ function setEnabled(button, enabled){
 	button.reactive = enabled;
 	button.can_focus = enabled;
 	button.opacity = enabled ? 255 : 100;
+}
+
+// microseconds -> "m:ss" or "h:mm:ss"
+function formatTime(us){
+	let total = Math.max(0, Math.floor(us / 1000000));
+	const h = Math.floor(total / 3600);
+	const m = Math.floor((total % 3600) / 60);
+	const sec = String(total % 60).padStart(2, '0');
+	return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
 }
 
 // Escape a URL so it can be embedded in a CSS url('...') value
@@ -109,6 +120,44 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 		this._source = this._makeLabel('mpris-label-card-source');
 		[this._title, this._artist, this._album, this._source].forEach(l => textBox.add_child(l));
 
+		// progress: slider + elapsed / remaining time
+		this._progressBox = new St.BoxLayout({
+			orientation: Clutter.Orientation.VERTICAL,
+			style_class: 'mpris-label-card-progress',
+			x_expand: true,
+		});
+		this._slider = new Slider(0);
+		this._slider.x_expand = true;
+		this._slider.accessible_name = 'Playback position';
+		this._progressBox.add_child(this._slider);
+
+		const timeRow = new St.BoxLayout({x_expand: true});
+		this._elapsed = new St.Label({style_class: 'mpris-label-card-time', x_expand: true, x_align: Clutter.ActorAlign.START});
+		this._remaining = new St.Label({style_class: 'mpris-label-card-time', x_expand: true, x_align: Clutter.ActorAlign.END});
+		timeRow.add_child(this._elapsed);
+		timeRow.add_child(this._remaining);
+		this._progressBox.add_child(timeRow);
+		card.add_child(this._progressBox);
+
+		this._position = null;   // last known position (us)
+		this._positionTime = 0;  // monotonic time when it was measured (us)
+		this._dragging = false;
+		this._settingSlider = false;
+		this._tickId = 0;
+		this._pollCounter = 0;
+
+		this._slider.connect('drag-begin', () => { this._dragging = true; });
+		this._slider.connect('drag-end', () => {
+			this._dragging = false;
+			this._seekToSlider();
+		});
+		this._slider.connect('notify::value', () => {
+			if (this._dragging)
+				this._showTimes(this._slider.value * this._length());
+			else if (!this._settingSlider) //keyboard / scroll
+				this._seekToSlider();
+		});
+
 		this._controls = new TransportControls(getPlayer, 'mpris-label-card-button', 'mpris-label-card-button mpris-label-card-play', {
 			style_class: 'mpris-label-card-controls',
 			x_align: Clutter.ActorAlign.CENTER,
@@ -117,6 +166,94 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 		card.add_child(this._controls);
 
 		this.update(getPlayer());
+	}
+
+	// start/stop live position updates (only while the menu is open)
+	setActive(active){
+		if (active && !this._tickId){
+			this._pollCounter = 0;
+			this._pollPosition();
+			this._tickId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 250, () => {
+				// re-query the player every second, extrapolate in between
+				if (++this._pollCounter % 4 == 0)
+					this._pollPosition();
+				this._renderProgress();
+				return GLib.SOURCE_CONTINUE;
+			});
+		}
+		else if (!active && this._tickId){
+			GLib.Source.remove(this._tickId);
+			this._tickId = 0;
+		}
+	}
+
+	_length(){
+		return this._getPlayer()?.length || 0;
+	}
+
+	_pollPosition(){
+		const player = this._getPlayer();
+		if (!player)
+			return;
+		player.getPosition(position => {
+			if (!this._tickId || player != this._getPlayer()) //closed or player switched meanwhile
+				return;
+			if (position != null){
+				this._position = position;
+				this._positionTime = GLib.get_monotonic_time();
+			}
+			this._renderProgress();
+		});
+	}
+
+	_currentPosition(){
+		if (this._position == null)
+			return null;
+		let position = this._position;
+		if (this._getPlayer()?.playbackStatus == 'Playing')
+			position += GLib.get_monotonic_time() - this._positionTime;
+		const length = this._length();
+		return length > 0 ? Math.min(position, length) : position;
+	}
+
+	_renderProgress(){
+		const player = this._getPlayer();
+		const length = this._length();
+		const position = this._currentPosition();
+
+		// hide for streams / players that do not report length or position
+		this._progressBox.visible = !!player && length > 0 && position != null;
+		if (!this._progressBox.visible)
+			return;
+
+		this._slider.reactive = player.canSeek;
+		this._slider.can_focus = player.canSeek;
+
+		if (this._dragging)
+			return;
+
+		this._settingSlider = true;
+		this._slider.value = Math.min(Math.max(position / length, 0), 1);
+		this._settingSlider = false;
+		this._showTimes(position);
+	}
+
+	_showTimes(position){
+		const length = this._length();
+		this._elapsed.text = formatTime(position);
+		this._remaining.text = '-' + formatTime(length - position);
+	}
+
+	_seekToSlider(){
+		const player = this._getPlayer();
+		const length = this._length();
+		if (!player || !player.canSeek || length <= 0)
+			return;
+		const target = this._slider.value * length;
+		player.setPosition(target, this._currentPosition());
+		this._position = target;
+		this._positionTime = GLib.get_monotonic_time();
+		this._renderProgress();
 	}
 
 	_makeLabel(styleClass){
@@ -139,6 +276,7 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 			this._setText(this._album, '');
 			this._setText(this._source, '');
 			this._setArt(null);
+			this._renderProgress();
 			return;
 		}
 
@@ -146,7 +284,16 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 		this._setText(this._artist, player.artist);
 		this._setText(this._album, player.album);
 		this._setText(this._source, player.identity);
-		this._setArt(player.artUrl);
+		const artUrl = player.artUrl;
+		const trackChanged = this._trackKey !== undefined && this._trackKey != player.address + player.trackId + player.title;
+		this._trackKey = player.address + player.trackId + player.title;
+		this._setArt(artUrl);
+
+		if (trackChanged && this._tickId){
+			this._position = null;
+			this._pollPosition();
+		}
+		this._renderProgress();
 	}
 
 	_setArt(url){
@@ -165,6 +312,7 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 	}
 
 	destroy(){
+		this.setActive(false);
 		// fallback icon may be detached from the tree; make sure it is freed
 		if (!this._artFallback.get_parent())
 			this._artFallback.destroy();

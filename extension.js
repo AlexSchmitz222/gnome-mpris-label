@@ -79,6 +79,8 @@ class MprisLabel extends PanelMenu.Button {
 
 		this._repositionTimeout = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT,REPOSITION_DELAY,() => {this._updateTrayPositionPending = true;});
 
+		this.menu.connect('open-state-changed', (_menu, open) => this._nowPlaying?.setActive(open));
+
 		this.lastClick = new Map(); // place where occurrences of click actions will be stored
 
 		this._refresh();

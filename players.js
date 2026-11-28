@@ -1,4 +1,5 @@
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import GioUnix from 'gi://GioUnix';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -11,6 +12,14 @@ const mprisInterface = `
 		<method name="Next" />
 		<method name="Previous" />
 		<method name="Stop" />
+		<method name="Seek">
+			<arg direction="in" type="x" name="Offset"/>
+		</method>
+		<method name="SetPosition">
+			<arg direction="in" type="o" name="TrackId"/>
+			<arg direction="in" type="x" name="Position"/>
+		</method>
+		<property name="CanSeek" type="b" access="read" />
 		<property name="CanPlay" type="b" access="read" />
 		<property name="CanPause" type="b" access="read" />
 		<property name="CanGoNext" type="b" access="read" />
@@ -231,6 +240,44 @@ class Player {
 	get artUrl(){ return this.stringFromMetadata('mpris:artUrl'); }
 	get canGoNext(){ return !!this.proxy?.CanGoNext; }
 	get canGoPrevious(){ return !!this.proxy?.CanGoPrevious; }
+	get canSeek(){ return !!this.proxy?.CanSeek; }
+	get trackId(){ return this.stringFromMetadata('mpris:trackid'); }
+	get length(){ //track length in microseconds, 0 if unknown
+		const variant = this.metadata?.['mpris:length'];
+		if (!variant)
+			return 0;
+		try {
+			const value = Number(variant.recursiveUnpack());
+			return Number.isFinite(value) && value > 0 ? value : 0;
+		}
+		catch {
+			return 0;
+		}
+	}
+	// Position is not announced through PropertiesChanged, so it has to be queried explicitly
+	getPosition(callback){
+		Gio.DBus.session.call(
+			this.address, '/org/mpris/MediaPlayer2', 'org.freedesktop.DBus.Properties', 'Get',
+			new GLib.Variant('(ss)', ['org.mpris.MediaPlayer2.Player', 'Position']),
+			new GLib.VariantType('(v)'), Gio.DBusCallFlags.NONE, 1000, null,
+			(connection, result) => {
+				try {
+					callback(Number(connection.call_finish(result).recursiveUnpack()[0]));
+				}
+				catch {
+					callback(null);
+				}
+			});
+	}
+	setPosition(position, currentPosition){ //both in microseconds
+		if (!this.canSeek)
+			return;
+		const trackId = this.trackId;
+		if (trackId && trackId != '/org/mpris/MediaPlayer2/TrackList/NoTrack')
+			this.proxy.SetPositionRemote(trackId, Math.round(position));
+		else if (currentPosition != null)
+			this.proxy.SeekRemote(Math.round(position - currentPosition));
+	}
 	stringFromMetadata(field) {
 		// metadata is a javascript object
 		// each "field" correspond to a string-keyed property on metadata

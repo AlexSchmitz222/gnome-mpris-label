@@ -76,3 +76,14 @@
 .mpris-label-card-play StIcon {
 	icon-size: 30px;
 }
+
+.mpris-label-card-progress {
+	spacing: 2px;
+	padding: 0 4px;
+}
+
+.mpris-label-card-time {
+	font-size: 0.8em;
+	font-feature-settings: "tnum";
+	color: rgba(127, 127, 127, 1);
+}
