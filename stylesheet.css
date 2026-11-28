@@ -1,11 +1,26 @@
 /* ---- Now Playing card ---- */
 .mpris-label-now-playing-item {
-	padding: 6px 8px;
+	padding: 4px 8px;
 }
 
 .mpris-label-card {
 	width: 300px;
-	spacing: 10px;
+	spacing: 6px;
+}
+
+.mpris-label-card-settings {
+	padding: 6px;
+	border-radius: 99px;
+}
+
+.mpris-label-card-settings:hover,
+.mpris-label-card-settings:focus {
+	background-color: rgba(127, 127, 127, 0.2);
+}
+
+.mpris-label-card-settings StIcon {
+	icon-size: 16px;
+	color: rgba(127, 127, 127, 1);
 }
 
 .mpris-label-card-header-button {
@@ -23,8 +38,8 @@
 }
 
 .mpris-label-card-art {
-	width: 72px;
-	height: 72px;
+	width: 64px;
+	height: 64px;
 	border-radius: 8px;
 	background-size: cover;
 	background-position: center;
@@ -56,7 +71,7 @@
 }
 
 .mpris-label-card-button {
-	padding: 8px;
+	padding: 6px;
 	border-radius: 99px;
 }
 

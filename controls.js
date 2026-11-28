@@ -77,7 +77,7 @@ class TransportControls extends St.BoxLayout {
 // Menu card: album art, track info, large transport buttons
 export const NowPlayingItem = GObject.registerClass(
 class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
-	_init(getPlayer, onActivatePlayer){
+	_init(getPlayer, onActivatePlayer, onOpenSettings){
 		super._init({reactive: false, can_focus: false, style_class: 'mpris-label-now-playing-item'});
 		this._getPlayer = getPlayer;
 		this._artUrl = null;
@@ -99,7 +99,14 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 			accessible_name: 'Open player',
 		});
 		this._header.connect('clicked', onActivatePlayer);
-		card.add_child(this._header);
+
+		const [settingsButton] = makeButton('emblem-system-symbolic', 'mpris-label-card-settings', 'Settings', onOpenSettings);
+		settingsButton.y_align = Clutter.ActorAlign.START;
+
+		const topRow = new St.BoxLayout({x_expand: true});
+		topRow.add_child(this._header);
+		topRow.add_child(settingsButton);
+		card.add_child(topRow);
 
 		this._art = new St.Bin({style_class: 'mpris-label-card-art', y_align: Clutter.ActorAlign.CENTER});
 		this._artFallback = new St.Icon({icon_name: 'audio-x-generic-symbolic', style_class: 'mpris-label-card-art-fallback'});

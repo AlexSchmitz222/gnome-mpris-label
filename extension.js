@@ -32,7 +32,7 @@ var MprisLabel = GObject.registerClass(
 	{ GTypeName: 'MprisLabel' },
 class MprisLabel extends PanelMenu.Button {
 	_init(settings, extension){
-		super._init(0.0,'Mpris Label',false);
+		super._init(0.5,'Mpris Label',false); //0.5 = menu centered below the widget
 
 		this.settings = settings;
 		this._extension = extension;
@@ -394,6 +394,9 @@ class MprisLabel extends PanelMenu.Button {
 			this._nowPlaying = new NowPlayingItem(() => this.player, () => {
 				this.menu.close();
 				this.player?.activatePlayer();
+			}, () => {
+				this.menu.close();
+				this._extension.openPreferences();
 			});
 			this.menu.addMenuItem(this._nowPlaying);
 			this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
@@ -447,10 +450,15 @@ class MprisLabel extends PanelMenu.Button {
 			settingsMenuItem.connect('activate', () =>{
 				this.settings.set_boolean('auto-switch-to-most-recent',!AUTO_SWITCH_TO_MOST_RECENT);
 			});
-			this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem()); //add separator
 		}
 
-	//settings shortcut:
+	//settings shortcut (only when there is no card holding the gear button):
+		if (this._nowPlaying)
+			return;
+
+		if (this.players.list.length > 0)
+			this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+
 		let settingsMenuItem = new PopupMenu.PopupMenuItem('Settings');
 		settingsMenuItem.setOrnament(PopupMenu.Ornament.NONE); //to force item horizontal alignment
 		settingsMenuItem.connect('activate', () => this._extension.openPreferences());
