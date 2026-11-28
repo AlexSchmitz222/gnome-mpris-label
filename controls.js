@@ -77,9 +77,10 @@ class TransportControls extends St.BoxLayout {
 // Menu card: album art, track info, large transport buttons
 export const NowPlayingItem = GObject.registerClass(
 class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
-	_init(getPlayer, onActivatePlayer, onOpenSettings){
+	_init(getPlayer, onActivatePlayer, onOpenSettings, settings){
 		super._init({reactive: false, can_focus: false, style_class: 'mpris-label-now-playing-item'});
 		this._getPlayer = getPlayer;
+		this._settings = settings;
 		this._artUrl = null;
 
 		// one wide row: art | text + progress | controls | settings
@@ -283,7 +284,8 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 		}
 
 		this._setText(this._title, player.title || player.identity || 'Unknown track');
-		this._setText(this._subtitle, [player.artist, player.album].filter(t => t).join(' — '));
+		const hideAlbum = this._settings?.get_boolean('hide-album-if-artist') && player.albumMatchesArtist();
+		this._setText(this._subtitle, [player.artist, hideAlbum ? '' : player.album].filter(t => t).join(' — '));
 		const artUrl = player.artUrl;
 		const trackChanged = this._trackKey !== undefined && this._trackKey != player.address + player.trackId + player.title;
 		this._trackKey = player.address + player.trackId + player.title;

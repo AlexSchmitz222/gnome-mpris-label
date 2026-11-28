@@ -237,6 +237,12 @@ class Player {
 	get title(){ return this.stringFromMetadata('xesam:title'); }
 	get artist(){ return this.stringFromMetadata('xesam:artist'); }
 	get album(){ return this.stringFromMetadata('xesam:album'); }
+	// true when album and artist are the same text (e.g. YouTube channel names)
+	albumMatchesArtist(){
+		const normalize = text => (text || '').trim().toLowerCase();
+		const album = normalize(this.album);
+		return album.length > 0 && album == normalize(this.artist);
+	}
 	get artUrl(){ return this.stringFromMetadata('mpris:artUrl'); }
 	get canGoNext(){ return !!this.proxy?.CanGoNext; }
 	get canGoPrevious(){ return !!this.proxy?.CanGoPrevious; }

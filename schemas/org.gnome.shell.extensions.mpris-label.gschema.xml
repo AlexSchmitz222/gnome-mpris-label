@@ -178,5 +178,10 @@
       <default>""</default>
     </key>
 
+    <key name="hide-album-if-artist" type="b">
+      <default>true</default>
+      <summary>Hide the album when it is identical to the artist</summary>
+    </key>
+
   </schema>
 </schemalist>

@@ -33,7 +33,11 @@ export var buildLabel = function buildLabel(players,settings){
 	fields.filter(field => field != ""); //discard fields that the user defined as empty(none)
 
 	let labelstring = "";
+	const HIDE_ALBUM_IF_ARTIST = settings.get_boolean('hide-album-if-artist');
 	fields.forEach(field => {
+		if (HIDE_ALBUM_IF_ARTIST && field == 'xesam:album' && players.selected.albumMatchesArtist())
+			return; //skip duplicated album
+
 		let labelSettings = [LABEL_FILTERED_LIST,MAX_STRING_LENGTH,DIVIDER_STRING]
 		let fieldString = players.selected.stringFromMetadata(field,metadata,labelSettings); //"extract" the string from metadata
 		fieldString = parseMetadataField(fieldString,settings,labelSettings); //check, filter, customize and add divider to the extracted string

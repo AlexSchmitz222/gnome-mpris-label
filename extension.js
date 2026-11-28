@@ -397,7 +397,7 @@ class MprisLabel extends PanelMenu.Button {
 			}, () => {
 				this.menu.close();
 				this._extension.openPreferences();
-			});
+			}, this.settings);
 			this.menu.addMenuItem(this._nowPlaying);
 			this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 		}
