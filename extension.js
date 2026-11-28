@@ -12,12 +12,13 @@ import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 
 import {Players} from './players.js';
 import {buildLabel} from './label.js';
+import {NowPlayingItem} from './controls.js';
 
 let indicator = null;
 
 export default class MprisLabelExtension extends Extension {
 	enable(){
-		indicator = new MprisLabel(this.getSettings());
+		indicator = new MprisLabel(this.getSettings(), this);
 	}
 
 	disable(){
@@ -30,10 +31,12 @@ export default class MprisLabelExtension extends Extension {
 var MprisLabel = GObject.registerClass(
 	{ GTypeName: 'MprisLabel' },
 class MprisLabel extends PanelMenu.Button {
-	_init(settings){
+	_init(settings, extension){
 		super._init(0.0,'Mpris Label',false);
 
 		this.settings = settings;
+		this._extension = extension;
+		this._nowPlaying = null;
 
 		const EXTENSION_INDEX = this.settings.get_int('extension-index');
 		const EXTENSION_PLACE = this.settings.get_string('extension-place');
@@ -381,7 +384,18 @@ class MprisLabel extends PanelMenu.Button {
 	_buildMenu(){
 		const AUTO_SWITCH_TO_MOST_RECENT = this.settings.get_boolean('auto-switch-to-most-recent');
 
+		this._nowPlaying = null;
 		this.menu.removeAll(); //start by deleting everything
+
+	//now playing card:
+		if (this.player){
+			this._nowPlaying = new NowPlayingItem(() => this.player, () => {
+				this.menu.close();
+				this.player?.activatePlayer();
+			});
+			this.menu.addMenuItem(this._nowPlaying);
+			this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+		}
 
 	//player selection submenu:
 		this.players.list.forEach(player => {
@@ -437,7 +451,7 @@ class MprisLabel extends PanelMenu.Button {
 	//settings shortcut:
 		let settingsMenuItem = new PopupMenu.PopupMenuItem('Settings');
 		settingsMenuItem.setOrnament(PopupMenu.Ornament.NONE); //to force item horizontal alignment
-		settingsMenuItem.connect('activate', () => Extension.lookupByUUID('mprisLabel@moon-0xff.github.com').openPreferences());
+		settingsMenuItem.connect('activate', () => this._extension.openPreferences());
 		this.menu.addMenuItem(settingsMenuItem);
 	}
 
@@ -480,6 +494,9 @@ class MprisLabel extends PanelMenu.Button {
 
 		this._setText();
 		this._setIcon();
+
+		if (this._nowPlaying && this.menu.isOpen)
+			this._nowPlaying.update(this.player);
 
 		this._timeout = GLib.timeout_add(GLib.PRIORITY_DEFAULT,
 			REFRESH_RATE, this._refresh.bind(this));

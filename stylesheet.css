@@ -1,0 +1,78 @@
+/* ---- Now Playing card ---- */
+.mpris-label-now-playing-item {
+	padding: 6px 8px;
+}
+
+.mpris-label-card {
+	width: 300px;
+	spacing: 10px;
+}
+
+.mpris-label-card-header-button {
+	border-radius: 12px;
+	padding: 4px;
+}
+
+.mpris-label-card-header-button:hover,
+.mpris-label-card-header-button:focus {
+	background-color: rgba(127, 127, 127, 0.15);
+}
+
+.mpris-label-card-header {
+	spacing: 12px;
+}
+
+.mpris-label-card-art {
+	width: 72px;
+	height: 72px;
+	border-radius: 8px;
+	background-size: cover;
+	background-position: center;
+	background-color: rgba(127, 127, 127, 0.2);
+}
+
+.mpris-label-card-art-fallback {
+	icon-size: 32px;
+	opacity: 0.6;
+}
+
+.mpris-label-card-text {
+	spacing: 2px;
+}
+
+.mpris-label-card-title {
+	font-weight: bold;
+	font-size: 1.05em;
+}
+
+.mpris-label-card-album,
+.mpris-label-card-source {
+	font-size: 0.9em;
+	color: rgba(127, 127, 127, 1);
+}
+
+.mpris-label-card-controls {
+	spacing: 18px;
+}
+
+.mpris-label-card-button {
+	padding: 8px;
+	border-radius: 99px;
+}
+
+.mpris-label-card-button:hover,
+.mpris-label-card-button:focus {
+	background-color: rgba(127, 127, 127, 0.2);
+}
+
+.mpris-label-card-button:active {
+	background-color: rgba(127, 127, 127, 0.3);
+}
+
+.mpris-label-card-button StIcon {
+	icon-size: 22px;
+}
+
+.mpris-label-card-play StIcon {
+	icon-size: 30px;
+}

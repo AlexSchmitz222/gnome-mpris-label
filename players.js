@@ -225,11 +225,17 @@ class Player {
 			this.statusTimestamp = new Date().getTime();
 		}
 	}
+	get title(){ return this.stringFromMetadata('xesam:title'); }
+	get artist(){ return this.stringFromMetadata('xesam:artist'); }
+	get album(){ return this.stringFromMetadata('xesam:album'); }
+	get artUrl(){ return this.stringFromMetadata('mpris:artUrl'); }
+	get canGoNext(){ return !!this.proxy?.CanGoNext; }
+	get canGoPrevious(){ return !!this.proxy?.CanGoPrevious; }
 	stringFromMetadata(field) {
 		// metadata is a javascript object
 		// each "field" correspond to a string-keyed property on metadata
 		// each property contains a GLib.Variant object
-		if (Object.keys(this.metadata).includes(field)){
+		if (this.metadata && Object.keys(this.metadata).includes(field)){
 			let variant = this.metadata[field];
 
 			if(variant.get_type().is_array())
