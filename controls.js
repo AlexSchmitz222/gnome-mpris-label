@@ -289,7 +289,7 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 		}
 
 		this._setText(this._title, player.title || player.identity || 'Unknown track');
-		const hideAlbum = this._settings?.get_boolean('hide-album-if-artist') && player.albumMatchesArtist();
+		const hideAlbum = this._settings?.get_boolean('hide-album-if-artist') && player.albumIsRedundant();
 		this._setText(this._subtitle, [player.artist, hideAlbum ? '' : player.album].filter(t => t).join(' — '));
 		const artUrl = player.artUrl;
 		const trackChanged = this._trackKey !== undefined && this._trackKey != player.address + player.trackId + player.title;

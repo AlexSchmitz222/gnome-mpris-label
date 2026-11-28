@@ -180,7 +180,7 @@
 
     <key name="hide-album-if-artist" type="b">
       <default>true</default>
-      <summary>Hide the album when it is identical to the artist</summary>
+      <summary>Hide the album when it is identical to the artist or the title</summary>
     </key>
 
     <key name="card-width" type="i">

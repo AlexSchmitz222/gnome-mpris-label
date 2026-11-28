@@ -237,11 +237,16 @@ class Player {
 	get title(){ return this.stringFromMetadata('xesam:title'); }
 	get artist(){ return this.stringFromMetadata('xesam:artist'); }
 	get album(){ return this.stringFromMetadata('xesam:album'); }
-	// true when album and artist are the same text (e.g. YouTube channel names)
-	albumMatchesArtist(){
+	// true when the album only repeats the artist (e.g. YouTube channel names)
+	// or the title (e.g. singles, optionally suffixed with "- Single" / "(Single)")
+	albumIsRedundant(){
 		const normalize = text => (text || '').trim().toLowerCase();
 		const album = normalize(this.album);
-		return album.length > 0 && album == normalize(this.artist);
+		if (album.length == 0)
+			return false;
+		const albumBase = album.replace(/\s*(?:-\s*single|\(single\))$/, '');
+		return [normalize(this.artist), normalize(this.title)].some(other =>
+			other.length > 0 && (album == other || albumBase == other));
 	}
 	get artUrl(){ return this.stringFromMetadata('mpris:artUrl'); }
 	get canGoNext(){ return !!this.proxy?.CanGoNext; }

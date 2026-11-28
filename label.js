@@ -35,7 +35,7 @@ export var buildLabel = function buildLabel(players,settings){
 	let labelstring = "";
 	const HIDE_ALBUM_IF_ARTIST = settings.get_boolean('hide-album-if-artist');
 	fields.forEach(field => {
-		if (HIDE_ALBUM_IF_ARTIST && field == 'xesam:album' && players.selected.albumMatchesArtist())
+		if (HIDE_ALBUM_IF_ARTIST && field == 'xesam:album' && players.selected.albumIsRedundant())
 			return; //skip duplicated album
 
 		let labelSettings = [LABEL_FILTERED_LIST,MAX_STRING_LENGTH,DIVIDER_STRING]

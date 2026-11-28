@@ -73,7 +73,7 @@ fillPreferencesWindow(window){
 	addSpinButton(settings,group,'card-width','Card width (pixels)',360,700,undefined);
 	addSwitch(settings,group,'card-show-art','Show album art',undefined);
 	addSwitch(settings,group,'card-show-progress','Show progress bar',"Hidden automatically for live streams and players that don't report a position");
-	addSwitch(settings,group,'hide-album-if-artist','Hide album when identical to artist',"Applies to the panel label and the Now Playing card.\n\nUseful for YouTube and similar sources, which often report the channel name as both artist and album");
+	addSwitch(settings,group,'hide-album-if-artist','Hide album when identical to artist or title',"Applies to the panel label and the Now Playing card.\n\nUseful for YouTube and similar sources, which often report the channel name as the album, and for singles, where the album is named after the track");
 
 	group = addGroup(page,'Player selection');
 	addSwitch(settings,group,'player-selector-only-multiple','Only show player selection with multiple players',"Hides the player dropdown when only one player is running");
