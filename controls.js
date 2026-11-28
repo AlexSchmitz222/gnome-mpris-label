@@ -82,69 +82,63 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 		this._getPlayer = getPlayer;
 		this._artUrl = null;
 
-		const card = new St.BoxLayout({
-			orientation: Clutter.Orientation.VERTICAL,
-			style_class: 'mpris-label-card',
-			x_expand: true,
-		});
+		// one wide row: art | text + progress | controls | settings
+		const card = new St.BoxLayout({style_class: 'mpris-label-card', x_expand: true});
 		this.add_child(card);
 
-		// header: clicking it focuses the player app
-		const headerBox = new St.BoxLayout({style_class: 'mpris-label-card-header'});
-		this._header = new St.Button({
-			style_class: 'mpris-label-card-header-button',
-			can_focus: true,
-			x_expand: true,
-			child: headerBox,
-			accessible_name: 'Open player',
-		});
-		this._header.connect('clicked', onActivatePlayer);
-
-		const [settingsButton] = makeButton('emblem-system-symbolic', 'mpris-label-card-settings', 'Settings', onOpenSettings);
-		settingsButton.y_align = Clutter.ActorAlign.START;
-
-		const topRow = new St.BoxLayout({x_expand: true});
-		topRow.add_child(this._header);
-		topRow.add_child(settingsButton);
-		card.add_child(topRow);
-
-		this._art = new St.Bin({style_class: 'mpris-label-card-art', y_align: Clutter.ActorAlign.CENTER});
+		// album art and track text both focus the player app when clicked
+		this._art = new St.Bin({style_class: 'mpris-label-card-art'});
 		this._artFallback = new St.Icon({icon_name: 'audio-x-generic-symbolic', style_class: 'mpris-label-card-art-fallback'});
 		this._art.set_child(this._artFallback);
-		headerBox.add_child(this._art);
+		const artButton = new St.Button({
+			style_class: 'mpris-label-card-art-button',
+			child: this._art,
+			y_align: Clutter.ActorAlign.CENTER,
+			accessible_name: 'Open player',
+		});
+		artButton.connect('clicked', onActivatePlayer);
+		card.add_child(artButton);
+
+		const middle = new St.BoxLayout({
+			orientation: Clutter.Orientation.VERTICAL,
+			style_class: 'mpris-label-card-middle',
+			x_expand: true,
+			y_align: Clutter.ActorAlign.CENTER,
+		});
+		card.add_child(middle);
 
 		const textBox = new St.BoxLayout({
 			orientation: Clutter.Orientation.VERTICAL,
 			style_class: 'mpris-label-card-text',
 			x_expand: true,
-			y_align: Clutter.ActorAlign.CENTER,
 		});
-		headerBox.add_child(textBox);
+		this._header = new St.Button({
+			style_class: 'mpris-label-card-header-button',
+			can_focus: true,
+			x_expand: true,
+			child: textBox,
+			accessible_name: 'Open player',
+		});
+		this._header.connect('clicked', onActivatePlayer);
+		middle.add_child(this._header);
 
 		this._title = this._makeLabel('mpris-label-card-title');
-		this._artist = this._makeLabel('mpris-label-card-artist');
-		this._album = this._makeLabel('mpris-label-card-album');
-		this._source = this._makeLabel('mpris-label-card-source');
-		[this._title, this._artist, this._album, this._source].forEach(l => textBox.add_child(l));
+		this._subtitle = this._makeLabel('mpris-label-card-artist');
+		textBox.add_child(this._title);
+		textBox.add_child(this._subtitle);
 
-		// progress: slider + elapsed / remaining time
-		this._progressBox = new St.BoxLayout({
-			orientation: Clutter.Orientation.VERTICAL,
-			style_class: 'mpris-label-card-progress',
-			x_expand: true,
-		});
+		// progress: elapsed | slider | remaining
+		this._progressBox = new St.BoxLayout({style_class: 'mpris-label-card-progress', x_expand: true});
+		this._elapsed = new St.Label({style_class: 'mpris-label-card-time', y_align: Clutter.ActorAlign.CENTER});
+		this._remaining = new St.Label({style_class: 'mpris-label-card-time mpris-label-card-time-remaining', y_align: Clutter.ActorAlign.CENTER});
 		this._slider = new Slider(0);
 		this._slider.x_expand = true;
+		this._slider.y_align = Clutter.ActorAlign.CENTER;
 		this._slider.accessible_name = 'Playback position';
+		this._progressBox.add_child(this._elapsed);
 		this._progressBox.add_child(this._slider);
-
-		const timeRow = new St.BoxLayout({x_expand: true});
-		this._elapsed = new St.Label({style_class: 'mpris-label-card-time', x_expand: true, x_align: Clutter.ActorAlign.START});
-		this._remaining = new St.Label({style_class: 'mpris-label-card-time', x_expand: true, x_align: Clutter.ActorAlign.END});
-		timeRow.add_child(this._elapsed);
-		timeRow.add_child(this._remaining);
-		this._progressBox.add_child(timeRow);
-		card.add_child(this._progressBox);
+		this._progressBox.add_child(this._remaining);
+		middle.add_child(this._progressBox);
 
 		this._position = null;   // last known position (us)
 		this._positionTime = 0;  // monotonic time when it was measured (us)
@@ -167,10 +161,13 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 
 		this._controls = new TransportControls(getPlayer, 'mpris-label-card-button', 'mpris-label-card-button mpris-label-card-play', {
 			style_class: 'mpris-label-card-controls',
-			x_align: Clutter.ActorAlign.CENTER,
-			x_expand: true,
+			y_align: Clutter.ActorAlign.CENTER,
 		});
 		card.add_child(this._controls);
+
+		const [settingsButton] = makeButton('emblem-system-symbolic', 'mpris-label-card-settings', 'Settings', onOpenSettings);
+		settingsButton.y_align = Clutter.ActorAlign.START;
+		card.add_child(settingsButton);
 
 		this.update(getPlayer());
 	}
@@ -279,18 +276,14 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 
 		if (!player){
 			this._setText(this._title, 'Nothing playing');
-			this._setText(this._artist, '');
-			this._setText(this._album, '');
-			this._setText(this._source, '');
+			this._setText(this._subtitle, '');
 			this._setArt(null);
 			this._renderProgress();
 			return;
 		}
 
 		this._setText(this._title, player.title || player.identity || 'Unknown track');
-		this._setText(this._artist, player.artist);
-		this._setText(this._album, player.album);
-		this._setText(this._source, player.identity);
+		this._setText(this._subtitle, [player.artist, player.album].filter(t => t).join(' — '));
 		const artUrl = player.artUrl;
 		const trackChanged = this._trackKey !== undefined && this._trackKey != player.address + player.trackId + player.title;
 		this._trackKey = player.address + player.trackId + player.title;
