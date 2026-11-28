@@ -85,6 +85,9 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 
 		// one wide row: art | text + progress | controls | settings
 		const card = new St.BoxLayout({style_class: 'mpris-label-card', x_expand: true});
+		const width = settings?.get_int('card-width');
+		if (width > 0)
+			card.set_style(`width: ${width}px;`);
 		this.add_child(card);
 
 		// album art and track text both focus the player app when clicked
@@ -98,6 +101,7 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 			accessible_name: 'Open player',
 		});
 		artButton.connect('clicked', onActivatePlayer);
+		artButton.visible = settings?.get_boolean('card-show-art') ?? true;
 		card.add_child(artButton);
 
 		const middle = new St.BoxLayout({
@@ -227,7 +231,8 @@ class NowPlayingItem extends PopupMenu.PopupBaseMenuItem {
 		const position = this._currentPosition();
 
 		// hide for streams / players that do not report length or position
-		this._progressBox.visible = !!player && length > 0 && position != null;
+		const enabled = this._settings?.get_boolean('card-show-progress') ?? true;
+		this._progressBox.visible = enabled && !!player && length > 0 && position != null;
 		if (!this._progressBox.visible)
 			return;
 

@@ -183,5 +183,25 @@
       <summary>Hide the album when it is identical to the artist</summary>
     </key>
 
+    <key name="card-width" type="i">
+      <default>520</default>
+      <summary>Width of the Now Playing card in pixels</summary>
+    </key>
+
+    <key name="card-show-art" type="b">
+      <default>true</default>
+      <summary>Show album art in the Now Playing card</summary>
+    </key>
+
+    <key name="card-show-progress" type="b">
+      <default>true</default>
+      <summary>Show the progress bar in the Now Playing card</summary>
+    </key>
+
+    <key name="player-selector-only-multiple" type="b">
+      <default>true</default>
+      <summary>Only show the player selector when more than one player is available</summary>
+    </key>
+
   </schema>
 </schemalist>

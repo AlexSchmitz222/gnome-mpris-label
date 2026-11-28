@@ -399,6 +399,11 @@ class MprisLabel extends PanelMenu.Button {
 				this._extension.openPreferences();
 			}, this.settings);
 			this.menu.addMenuItem(this._nowPlaying);
+
+			//with a single player the selector is redundant (settings live in the card's gear button)
+			if (this.settings.get_boolean('player-selector-only-multiple') && this.players.list.length < 2)
+				return;
+
 			this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 		}
 

@@ -55,7 +55,6 @@ fillPreferencesWindow(window){
 	addColorPicker(settings, group, 'font-color', 'Label Font color', "Default falls back to color defined by user theme");
 	addEntry(settings,group,'button-placeholder','Button placeholder',"The button placeholder is a hint for the user and can be left empty.\n\nIt appears when the label is empty and another available source is active");
 	addEntry(settings,group,'divider-string','Divider string (you can use spaces)',undefined);
-	addSwitch(settings,group,'hide-album-if-artist','Hide album when identical to artist',"Applies to the panel label and the Now Playing card.\n\nUseful for YouTube and similar sources, which often report the channel name as both artist and album");
 
 	let fieldOptions1 = {'artist':'xesam:artist','album':'xesam:album','title':'xesam:title'};
 	let fieldOptions2 = {'artist':'xesam:artist','album':'xesam:album','title':'xesam:title','none':''};
@@ -64,7 +63,23 @@ fillPreferencesWindow(window){
 
 	addResetButton(settings,group,'Reset Label settings',[
 		'max-string-length','refresh-rate','font-color','button-placeholder','label-filtered-list','divider-string','first-field','second-field',
-		'last-field','remove-text-when-paused','remove-text-paused-delay','auto-switch-to-most-recent','hide-album-if-artist'],[firstFieldDropDown, secondFieldDropDown, lastFieldDropDown]
+		'last-field','remove-text-when-paused','remove-text-paused-delay','auto-switch-to-most-recent'],[firstFieldDropDown, secondFieldDropDown, lastFieldDropDown]
+	);
+
+//pop-up page:
+	page = addPreferencesPage(window,'Pop-up','media-playback-start-symbolic');
+
+	group = addGroup(page,'Now Playing card');
+	addSpinButton(settings,group,'card-width','Card width (pixels)',360,700,undefined);
+	addSwitch(settings,group,'card-show-art','Show album art',undefined);
+	addSwitch(settings,group,'card-show-progress','Show progress bar',"Hidden automatically for live streams and players that don't report a position");
+	addSwitch(settings,group,'hide-album-if-artist','Hide album when identical to artist',"Applies to the panel label and the Now Playing card.\n\nUseful for YouTube and similar sources, which often report the channel name as both artist and album");
+
+	group = addGroup(page,'Player selection');
+	addSwitch(settings,group,'player-selector-only-multiple','Only show player selection with multiple players',"Hides the player dropdown when only one player is running");
+
+	addResetButton(settings,group,'Reset Pop-up settings',[
+		'card-width','card-show-art','card-show-progress','hide-album-if-artist','player-selector-only-multiple']
 	);
 
 //filters page:
