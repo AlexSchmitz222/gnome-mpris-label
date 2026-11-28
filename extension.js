@@ -402,7 +402,17 @@ class MprisLabel extends PanelMenu.Button {
 			this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 		}
 
-	//player selection submenu:
+	//player selection dropdown:
+		let playerMenu = this.menu;
+		if (this.players.list.length > 0){
+			const current = this.player ? this.player.identity : 'None';
+			const header = (AUTO_SWITCH_TO_MOST_RECENT ? 'Automatic · ' : 'Player: ') + current;
+			const playerSubmenu = new PopupMenu.PopupSubMenuMenuItem(header, true);
+			playerSubmenu.icon.icon_name = 'multimedia-player-symbolic';
+			this.menu.addMenuItem(playerSubmenu);
+			playerMenu = playerSubmenu.menu;
+		}
+
 		this.players.list.forEach(player => {
 			let settingsMenuItem = new PopupMenu.PopupMenuItem(player.identity);
 			settingsMenuItem.setOrnament(PopupMenu.Ornament.NONE); //to force item horizontal alignment
@@ -434,7 +444,7 @@ class MprisLabel extends PanelMenu.Button {
 				this._refresh();                //so let's refresh right away
 			});
 
-			this.menu.addMenuItem(settingsMenuItem);
+			playerMenu.addMenuItem(settingsMenuItem);
 		});
 
 	//automode entry:
@@ -446,7 +456,8 @@ class MprisLabel extends PanelMenu.Button {
 				settingsMenuItem.label.set_style('font-weight:bold');
 			}
 
-			this.menu.addMenuItem(settingsMenuItem);
+			playerMenu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+			playerMenu.addMenuItem(settingsMenuItem);
 			settingsMenuItem.connect('activate', () =>{
 				this.settings.set_boolean('auto-switch-to-most-recent',!AUTO_SWITCH_TO_MOST_RECENT);
 			});
