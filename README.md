@@ -1,5 +1,23 @@
 ![alt text](https://github.com/Moon-0xff/gnome-mpris-label/raw/main/screenshot.png "extension screenshot")
 
+## Now Playing pop-up
+
+Click the label to open a compact, macOS-style **Now Playing** card:
+
+![Now Playing pop-up](docs/screenshots/popup.png "Now Playing pop-up")
+
+- Album art, title and artist/album; click the art or title to bring the player to the front
+- Previous / play-pause / next buttons
+- Seekable progress bar with elapsed and remaining time (hidden for live streams)
+- Player selection as a dropdown, shown only when more than one player is running
+- Settings shortcut (gear icon)
+
+The album is hidden automatically when it only repeats the artist (e.g. YouTube channels) or the title (e.g. singles).
+
+### Pop-up settings
+
+Everything above can be adjusted on the **Pop-up** page of the extension settings: card width, album art, progress bar, duplicate-album hiding and the player dropdown.
+
 # About
 This GNOME extension reads metadata information from an mpris compatible player and displays it on the top bar. It works with Spotify, Vlc, Rhythmbox, Chromium based browsers and (probably) any mpris compatible player.
 
